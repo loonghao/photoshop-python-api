@@ -84,6 +84,12 @@ class Photoshop:
         # Add the parent app object
         if parent:
             self.adobe = app
+            # eval_javascript runs doJavaScript on self.adobe, which needs the
+            # same method flag Application sets on its own COM object.
+            # Otherwise comtypes tries it as a property first and Photoshop fails
+            # with "Illegal argument - argument 1 - Required value is missing".
+            if isinstance(self.adobe, FullyDynamicDispatch):
+                self.adobe._FlagAsMethod("doJavaScript")
             self.app = parent.app if isinstance(parent, Photoshop) else parent
             self._has_parent = True
         else:
